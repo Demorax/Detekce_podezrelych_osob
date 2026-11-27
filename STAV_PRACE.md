@@ -165,6 +165,72 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
   skeletům při stejném vzorkování (0,844) zůstává 1,8 bodu: při 5 snímcích/s byly skelety rovnocenné, při
   hustším vzorkování se projeví rozdíl (pravděpodobně plynulejší sledování a menší šum bodů AlphaPose mezi
   sousedními snímky; neověřeno). Extrakce zpracuje 2,5x víc snímků než po 5.
+
+  **Dodatečné zpracování skeletů** (2026-11-15, `shanghai_skeleton_postproc.py` -> `skeletons_step2_P1/P2`,
+  `shanghai_stgnf_step2_P1.json`, `shanghai_stgnf_step2_P2.json`, varianty předem, 3 seedy, tok, hodnocení STG-NF):
+
+  | skelety po 2 snímcích | trénovacích oken | tok AUC |
+  |---|---:|---:|
+  | bez úprav | 131 317 | 0,826 ± 0,004 |
+  | P1 interpolace nejistých bodů (< 0,3) + gauss sigma 1 | 131 317 | 0,825 ± 0,005 |
+  | P2 = P1 + zalepení děr <= 0,5 s + spojení stop (9 061 -> 7 936 stop) | 145 236 | 0,828 ± 0,003 |
+
+  Bez účinku (rozdíly v rámci rozptylu seedů), hypotéza „šum bodů / přerušené stopy“ vyvrácena. Autoenkodéru
+  vyhlazení mírně škodí (0,751 -> 0,734). Hlavní výsledek zůstává 0,826 na neupravených skeletech.
+
+  **Sada kloubů** (2026-11-19, `shanghai_stgnf_refposes.py --variants C14_12fps`, `shanghai_stgnf_refposes_c14.json`,
+  log `shanghai_stgnf_refposes_c14.log`): referenční skelety AlphaPose zredukované na našich 14 kloubů (bez očí
+  a uší, krk = průměr ramen, stejný graf jako naše skelety), 12 snímků/s, 3 seedy: **0,851 ± 0,001**
+  (seedy 0,850 / 0,849 / 0,853; 142 344 trénovacích oken). Hypotéza „rozdíl dělá sada kloubů (hlava)“ vyvrácena –
+  s naší sadou kloubů jsou referenční skelety dokonce o 0,7 bodu lepší než s 18 klouby (0,844). Rozdíl naše
+  0,826 vs. referenční 0,851 (2,5 bodu) tedy dělá kvalita/pokrytí samotných skeletů (detektor + odhad pózy +
+  sledování), ne šum bodů (P1), přerušené stopy (P2) ani sada kloubů. Náznak: referenční skelety dávají o 8 %
+  víc trénovacích oken (142 344 vs. 131 317), tj. delší nebo četnější souvislé stopy -> možná vyšší záchyt osob
+  detektorem. Ověření pokrytí (`shanghai_coverage.py`, log `shanghai_coverage.log`, testovací sada, snímky
+  s krokem 2):
+
+  | skelety | osob/snímek normální | anomální | osob v souvislém okně T=12 normální | anomální |
+  |---|---:|---:|---:|---:|
+  | naše | 3,36 | 5,06 | 3,15 | 4,68 |
+  | referenční AlphaPose | 3,77 | 5,69 | 3,46 | 5,23 |
+
+  Referenční skelety zachytí o ~11 % víc osob (v anomálních snímcích 5,23 vs. 4,68 osoby v okně); snímků úplně
+  bez osoby je u obou málo (anomální 1,1 % vs. 0,8 %). Rozdíl je tedy hlavně v záchytu osob detektorem/trackerem,
+  ne v přesnosti bodů. Které osoby chybí (např. rychlý cyklista, rozmazání), neověřeno.
+
+  **Nižší práh detektoru jen na testu** (2026-11-19, jediná varianta zvolená předem, práh RT-DETR 0,5 -> 0,3;
+  `shanghai_skeletons.py --split testing --step 2 --conf 0.3` -> `data/ShanghaiTech/skeletons_step2_c30/testing`,
+  68 min; `shanghai_stgnf.py --skeletons data/ShanghaiTech/skeletons_step2 --test-skeletons
+  data/ShanghaiTech/skeletons_step2_c30 --train-stride 3` -> `shanghai_stgnf_step2_c30.json`; trénink beze změny,
+  takže modely jsou totožné s během 0,826 a mění se jen testovací skelety):
+
+  | testovací skelety | osob v okně normální / anomální | AE | tok | AE + tok |
+  |---|---:|---:|---:|---:|
+  | práh 0,5 (dosud) | 3,15 / 4,68 | 0,751 | 0,826 ± 0,004 | 0,821 |
+  | **práh 0,3** | 3,59 / 5,53 | 0,735 | **0,834 ± 0,002** | 0,824 |
+  | referenční AlphaPose (14 kloubů, vlastní trénink) | 3,46 / 5,23 | – | 0,851 | – |
+
+  Vyšší záchyt osob zvedne tok o 0,8 bodu (zbývající rozdíl proti referenci 1,7 bodu); záchyt už je nad referencí,
+  zbytek tedy dělá něco jiného (trénink pořád na prahu 0,5, kvalita bodů/sledování u malých osob). Výhrada: práh
+  byl vybrán po zjištění nižšího pokrytí na testu (ne podle AUC, zkoušen jen jeden).
+
+  **Konzistentní varianta: práh 0,3 i pro trénink** (2026-11-27, `shanghai_skeletons.py --split training --step 2
+  --conf 0.3` -> `skeletons_step2_c30/training`, 330 videí, 6,7 h GPU (s přerušeními, navazuje po videích), log
+  `shanghai_skeletons_step2_c30_train.log`; `shanghai_stgnf.py --skeletons data/ShanghaiTech/skeletons_step2_c30
+  --train-stride 3` -> `shanghai_stgnf_step2_c30full.json`, log `shanghai_stgnf_step2_c30full.log`; 151 422
+  trénovacích oken místo 131 317):
+
+  | skelety (trénink / test) | AE | tok | AE + tok |
+  |---|---:|---:|---:|
+  | 0,5 / 0,5 (dosud) | 0,751 | 0,826 ± 0,004 | 0,821 |
+  | 0,5 / 0,3 | 0,735 | 0,834 ± 0,002 | 0,824 |
+  | **0,3 / 0,3** | 0,747 | **0,832 ± 0,004** (seedy 0,829 / 0,829 / 0,837) | 0,826 |
+
+  Nižší práh detektoru zlepší tok o 0,6–0,8 bodu, oba způsoby jsou v rámci rozptylu seedů shodné -> zlepšení
+  dělá vyšší záchyt osob na testu, ne trénink. Hlavní výsledek úlohy 2 (konzistentní pipeline): **0,832 ± 0,004**;
+  referenční skelety se stejnou metodou 0,851, článek STG-NF 0,859. Pro demo / MED zůstává práh 0,5 (nezkoušeno,
+  víc detekcí = víc falešných osob v davu). Pro text: hlavní výsledek vlastní pipeline 0,826, horní mez se stejnou metodou na
+  referenčních skeletech 0,851.
   Referenční skelety slouží jen k tomuto rozboru, hlavní výsledek práce zůstává na vlastní pipeline.
 - **Bod 4: spojená pipeline / demo** (2026-10-29, `demo_pipeline.py`, modely `models/behavior/` z
   `train_demo_models.py`; demo videa 5, 10, 15 nebyla v tréninku modelů davu ani póz). Jeden průchod videem:
@@ -176,7 +242,7 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
   | video | anotace MED | poplachy dema |
   |---|---|---|
   | 005 | neutrální 0–27 s, panika (bitka s tyčemi) 27–32 s | rvačka (skelety) 27,8 s, ARMED 4 osoby 28,4–29,2 s, panika 30,0 s; žádný falešný |
-  | 015 | neutrální 0–12 s, rvačka 12–45 s | dav: rvačka 17,0 s (+5 s), 32,8 s, 43,4 s; kongesce 35,6 s (chybně); falešné opuštěné zavazadlo 10,8 s |
+  | 015 | neutrální 0–12 s, rvačka 12–45 s | dav: rvačka 17,0 s (+5 s), 32,8 s, 43,4 s; kongesce 35,6 s (chybně); opuštěné zavazadlo 10,8 s (skutečný nehlídaný batoh, viz níže) |
   | 010 | neutrální 0–43, kongesce 43–47, překážka 47–70, panika 70–76 s | překážka 8,2 s (chybně), rvačka (skelety) 75,7 s při útěku, panika 77,1 s; kongesce a překážka nezachyceny |
 
   Demo běželo v rychlém režimu na sdíleném GPU: 0,95–1,3 s na vzorkovaný snímek (čisté měření rychlosti viz bod 6).
@@ -189,7 +255,7 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
   | video | v1 (ruční příznaky davu) | v2 (obrazové modely) |
   |---|---|---|
   | 005 | rvačka (skelety) 27,8, ARMED 28,4–29,2, panika 30,0 | rvačka (skelety) 27,8, ARMED 28,4–29,2, **rvačka (obraz) 29,0**, panika **29,6** |
-  | 015 | dav: rvačka **17,0**, 32,8, 43,4; kongesce 35,6 (chybně); zavazadlo 10,8 (chybně) | rvačka (obraz) 27,0, 37,0; dav: rvačka 27,2; **žádná chybná třída davu**; zavazadlo 10,8 (chybně) |
+  | 015 | dav: rvačka **17,0**, 32,8, 43,4; kongesce 35,6 (chybně); zavazadlo 10,8 | rvačka (obraz) 27,0, 37,0; dav: rvačka 27,2; **žádná chybná třída davu**; zavazadlo 10,8 |
   | 010 | překážka 8,2 (chybně), panika 77,1; překážka nezachycena | **překážka 57,9 (správně)**, **panika 75,5**; rvačka (obraz) 27,0, 49,0 (chybně), 72,1 (při panice) |
 
   Model davu v2 nemá žádnou chybnou třídu a zachytí překážku, kterou v1 neviděl; rvačku v 015 hlásí o 10 s později
@@ -240,8 +306,15 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
   rvaček. Rvačku v 015 skeletový model nezachytí ani bez hradla (malé postavy v davu) – hlásí ji obraz a dav.
   Celkově jsou na MED oba modely z RWF jen potvrzením modelu davu; samostatně dávají smysl u bližších kamer.
   **Demo v4** (`demo_outputs/full_v4/`, logy `demo_v4_*.log`, hradlo pro oba modely rvaček): 005 ARMED 28,4–33,6,
-  dav: panika 29,6; 010 dav: překážka 57,9, dav: panika 75,5; 015 zavazadlo 10,8 (chybně), rvačka (obraz) 27,0 a
-  37,0, dav: rvačka 27,2. Žádná falešná rvačka; jediný zbývající chybný poplach je zavazadlo v 015.
+  dav: panika 29,6; 010 dav: překážka 57,9, dav: panika 75,5; 015 zavazadlo 10,8, rvačka (obraz) 27,0 a
+  37,0, dav: rvačka 27,2. Žádná falešná rvačka a žádný chybný poplach.
+
+  **Zavazadlo v 015 (10,8 s) není chyba detektoru** (prověřeno 2026-11-15 na snímcích videa): u zdi vpravo
+  nahoře (box ~812–831 × 122–143 px) stojí skutečný černý batoh, je tam od začátku videa, kolem 0–3 s se u něj
+  pohybují lidé, od ~5 s do konce (45 s) leží sám a nikdo se pro něj nevrátí. Pravidlo opuštění tedy reaguje
+  správně na nehlídaný předmět; MED opuštěná zavazadla neanotuje (jen chování davu), proto to není v GT.
+  Drobnost: třída kolísá (handbag / suitcase / backpack, objekt má ~20 × 20 px) a poplach říká „suitcase“,
+  i když jde o batoh. Pro text: uvést jako správný poplach mimo anotace MED, ne jako chybu.
 - **Bod 3: detektor nově odložených nehybných předmětů** (2026-10-29, `static_object_detector.py`).
   Duální model pozadí (Porikli 2008) nad gradienty; počítá se jen nárůst hran proti dlouhodobému pozadí, osoby
   a přepálené oblasti se maskují. Vývoj podle pozorovaných chyb na CAVIAR (ne ladění na čísla):
@@ -333,16 +406,20 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
   | Flow Gated Network (Cheng a kol., ICPR 2020) | RGB + tok | 87,25 | arXiv 1911.05913, DOI 10.1109/ICPR48806.2021.9412502 |
   | SepConvLSTM-M (Islam a kol., IJCNN 2021, tab. I) | RGB + rozdíly snímků | 89,75 | arXiv 2102.10590, DOI 10.1109/IJCNN52387.2021.9534280 |
   | SPIL (Su a kol., ECCV 2020) | skelety | 89,3 | podle Hachiuma 2023, tab. 4; DOI 10.1007/978-3-030-58548-8_5 |
-  | LG-SPIL (Su, Lin, Wu, arXiv 2023) | skelety | 90,0 | arXiv 2308.13866, tab. VI (*) |
+  | LG-SPIL (Su, Lin, Wu, arXiv 2023, nerecenzováno) | skelety | 90,0 | arXiv 2308.13866, tab. VI a odd. IV-D (ověřeno) |
   | skelety + detekce změn (Garcia-Cobo, SanMiguel, CVIU 233, 2023) | skelety + pohyb | 90,25 | jen README autorů (*), DOI 10.1016/j.cviu.2023.103739 |
   | Structured Keypoint Pooling (Hachiuma a kol., CVPR 2023, tab. 4) | skelety | 93,4 | arXiv 2303.15270 |
   | CUE-Net (Senadeera a kol., CVPRW 2024) | RGB (UniformerV2) | 94,00 | arXiv 2404.18952 (abstrakt) |
   | **naše MViT-v2-S** | RGB | **94,9 ± 0,1** | `rwf_video_results.json` |
   | naše skelety, dvojice osob | skelety | 83,3 | `rwf_pair_results.json` |
 
-  (*) LG-SPIL tabulka VI přečtena jen přes výtah stránky, Garcia-Cobo plný text nedostupný (ScienceDirect 403) –
-  před citací v textu zkontrolovat v PDF. Obecné modely akcí podle Su 2023: TSN 81,5, 3D-ResNet101 82,6, ECO 83,7,
-  TEA 86,9, TIN 87,2; bodové sítě PointNet++ 78,2, DGCNN 80,6 (stejná výhrada). DIFEM 96,5 % stále neověřeno,
+  (*) Garcia-Cobo: plný text nedostupný (ScienceDirect 403), 90,25 % na validační sadě RWF jen v README autorů
+  (github.com/atmguille/Violence-Detection-With-Human-Skeletons) – před citací ověřit v PDF, jinak citovat jako
+  údaj autorů. LG-SPIL (ověřeno 2026-11-19 v HTML verzi arXiv): tab. VI „Comparison with state-of-the-arts on the
+  RWF-2000 dataset“, LG-SPIL 90,0; ablace v tab. I–II uvádějí 89,3–89,8, tab. III–V 90,0; dělení na validační sadu
+  v textu výslovně neuvádí. Obecné modely akcí podle téže tab. VI (Su 2023): TSN 81,5, I3D 83,4, 3D-ResNet101 82,6,
+  ECO 83,7, Representation Flow 85,3, Flow Gated 87,3, TEA 86,9, TIN 87,2; bodové sítě PointNet++ 78,2,
+  PointConv 76,8, DGCNN 80,6; L-SPIL 89,3. DIFEM 96,5 % stále neověřeno,
   nepoužívat. Závěr: obrazový model je na úrovni nejlepších publikovaných (CUE-Net 94,00); naše skelety (83,3) jsou
   pod skeletovými metodami (89–93), nad obecnými bodovými sítěmi. Pozor: CUE-Net a další nepoužívají seedy, my
   průměr 3 seedů; rozdíl 0,9 bodu = 3–4 videa ze 400, tedy "srovnatelné", ne "lepší".
@@ -382,6 +459,39 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
   Zlepšení o ~27 bodů proti ručním příznakům, takže do textu: hlavní model úlohy 1 = MViT-v2-S, CNN + tok + osoby
   jako výchozí srovnání a ablace časové části (bod 7). Výhrada: Kinetics-400 je předtrénování na cizích datech,
   testovací videa MED v něm nejsou.
+
+  **Dodatečné zpracování predikcí** (2026-11-15/19, bez změny tréninku a protokolu; nastavení pevně předem:
+  vyhlazení = průměr pravděpodobností v okně 2 s středově (±5 vzorků; 2 s je pod 10. percentilem délky
+  anotovaných úseků 3,8 s), soubor = průměr 3 seedů, TTA = průměr s vodorovně zrcadleným klipem).
+  (a) nad původními predikcemi (`med_postprocess.py`, `med_postprocess_results.json`):
+
+  | varianta | prům. přesnost po třídách | macro-F1 | AUC |
+  |---|---:|---:|---:|
+  | jednotlivé modely (dosud) | 0,814 ± 0,007 | 0,822 | 0,937 |
+  | soubor 3 seedů | 0,828 | 0,839 | 0,945 |
+  | vyhlazení 2 s | 0,822 | – | – |
+  | soubor + vyhlazení 2 s | 0,831 | 0,844 | 0,955 |
+
+  (b) nový trénink se zrcadlením při testu (`med_video.py --tta`, `med_video_results_tta.json` seedy 0–1,
+  `med_video_results_tta_s2.json` seed 2, logy `med_video_tta_s01.log`, `med_video_tta_s2.log`; vyhodnocení
+  `med_postprocess_tta.py` -> `med_postprocess_tta_results.json`, log `med_postprocess_tta.log`). Modely jsou
+  přetrénované, proto se srovnává uvnitř tohoto běhu (jednotlivé 0,814 ± 0,008 = shodně s původním během):
+
+  | varianta (nový běh) | prům. přesnost po třídách | macro-F1 | přesnost | AUC |
+  |---|---:|---:|---:|---:|
+  | jednotlivé modely | 0,814 ± 0,008 | 0,817 | 0,861 | 0,937 |
+  | jednotlivé + TTA | 0,816 ± 0,009 | 0,820 | 0,866 | 0,942 |
+  | jednotlivé + TTA + vyhlazení | 0,822 ± 0,008 | 0,826 | 0,871 | 0,950 |
+  | soubor 3 seedů | 0,833 | 0,843 | 0,882 | 0,943 |
+  | soubor + vyhlazení 2 s | 0,838 | 0,849 | 0,886 | 0,953 |
+  | **soubor + TTA + vyhlazení 2 s (hlavní)** | **0,841** | **0,851** | **0,888** | **0,957** |
+  | citlivost: 6 modelů (oba běhy) + TTA + vyhlazení | 0,843 | 0,857 | 0,892 | 0,957 |
+
+  F1 hlavní varianty: Neutral 0,930, Panic 0,914, Fight 0,759, Congestion 0,878, Obstacle 0,776. Fold 5
+  0,736 -> 0,762. Závěr: nejvíc dává soubor (+1,9 bodu), vyhlazení +0,5, zrcadlení jen +0,2–0,3 (na hraně
+  rozptylu); dohromady 0,814 -> 0,841 (+2,7 bodu) bez jakéhokoli ladění na testu. Výhrada: středové vyhlazení
+  vidí 1 s do budoucnosti -> pro online běh (demo) neplatí; kauzální vyhlazení přes 4 s minulosti naopak škodí (0,739, zpoždění).
+  Soubor 3 modelů ztrojnásobí čas inference (~21 ms -> ~63 ms na klip, bod 6), zrcadlení ho dále zdvojnásobí.
 - **Bod 7: Transformer vs. BiLSTM v modelu davu** (2026-10-29, `med_train.py --compare-temporal`,
   `med_temporal_results.json`). Transformer: 2 vrstvy, 4 hlavy, učená poziční embedding, ~350 tis. parametrů
   (BiLSTM ~175 tis.), jinak stejný protokol (5 foldů podle videí, 3 seedy, 25 epoch).

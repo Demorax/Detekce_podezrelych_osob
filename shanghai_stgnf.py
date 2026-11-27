@@ -230,15 +230,16 @@ def main():
     ap.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2])
     ap.add_argument('--skeletons', default=str(SK), help='např. data/ShanghaiTech/skeletons_step2')
     ap.add_argument('--train-stride', type=int, default=1)
+    ap.add_argument('--test-skeletons', default=None, help='jiné skelety jen pro test (trénink z --skeletons)')
     ap.add_argument('--out', default='shanghai_stgnf_results.json')
     a = ap.parse_args()
     sk = Path(a.skeletons)
-    train, test = load_split('training', a.window, sk, a.train_stride), load_split('testing', a.window, sk)
+    train, test = load_split('training', a.window, sk, a.train_stride), load_split('testing', a.window, Path(a.test_skeletons) if a.test_skeletons else sk)
     y = np.concatenate([np.load(SP.MASK / f'{k}.npy').astype(int) for k in test])
     ae_x = torch.from_numpy(np.concatenate([d['win'] for d in train.values() if len(d['win'])]))
     fl_x = torch.from_numpy(np.concatenate([d['pose'] for d in train.values() if len(d['pose'])]))
     print(f'trénovacích oken {len(fl_x)}, test {len(test)} sekvencí, {len(y)} snímků', flush=True)
-    res = {'window': a.window, 'skeletons': a.skeletons, 'train_stride': a.train_stride, 'n_train_windows': int(len(fl_x)), 'n_test_frames': int(len(y)), 'runs': []}
+    res = {'window': a.window, 'skeletons': a.skeletons, 'test_skeletons': a.test_skeletons, 'train_stride': a.train_stride, 'n_train_windows': int(len(fl_x)), 'n_test_frames': int(len(y)), 'runs': []}
     for seed in a.seeds:
         ae = train_ae(ae_x, seed)
         flow = train_flow(fl_x, a.window, seed)

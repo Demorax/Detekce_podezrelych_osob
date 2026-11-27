@@ -11,6 +11,7 @@ Použití:
     python shanghai_skeletons.py --split testing
     python shanghai_skeletons.py --split training
     python shanghai_skeletons.py --split testing --step 2    # hustší vzorkování -> skeletons_step2/
+    python shanghai_skeletons.py --split testing --step 2 --conf 0.3   # nižší práh RT-DETR -> skeletons_step2_c30/
 """
 import argparse
 import pickle
@@ -54,8 +55,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--split', choices=['testing', 'training'], required=True)
     ap.add_argument('--step', type=int, default=STEP, help='vzorkovat každý N-tý snímek (výchozí 5)')
+    ap.add_argument('--conf', type=float, default=R.RTDETR_CONF, help='práh RT-DETR (výchozí 0,5)')
     a = ap.parse_args()
-    out_dir = (OUT if a.step == STEP else OUT.with_name(f'{OUT.name}_step{a.step}')) / a.split
+    out_dir = OUT if a.step == STEP else OUT.with_name(f'{OUT.name}_step{a.step}')
+    if a.conf != R.RTDETR_CONF:
+        out_dir = out_dir.with_name(f'{out_dir.name}_c{round(a.conf * 100):02d}')
+    out_dir = out_dir / a.split
     out_dir.mkdir(parents=True, exist_ok=True)
     dev = 'cuda' if torch.cuda.is_available() else 'cpu'
     rtdetr = RTDETRDetector(_RTDETR_CONFIG, _RTDETR_MODEL, device=dev)
@@ -70,7 +75,7 @@ def main():
         for i in idx:
             frame = get(i)
             try:
-                boxes = rtdetr.detect(frame, conf_threshold=R.RTDETR_CONF)
+                boxes = rtdetr.detect(frame, conf_threshold=a.conf)
                 if len(boxes) == 0:
                     sks.append(np.array([])); bbs.append(np.array([])); continue
                 sks.append(vitpose.extract_keypoints(frame, boxes)); bbs.append(boxes)

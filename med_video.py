@@ -16,6 +16,7 @@ Použití:
     python med_video.py --prepare
     python med_video.py --seeds 0           # -> med_video_results.json
     python med_video.py --final             # model pro demo bez demo videí -> models/behavior/crowd_video.pt
+    python med_video.py --seeds 0 1 2 --tta --out med_video_results_tta.json   # + predikce na zrcadleném videu
 """
 import argparse
 import json
@@ -94,7 +95,7 @@ def items(data, vids, stride=1):
     return [(v, int(k)) for v in vids for k in np.where(data[v][1] >= 0)[0][::stride]]
 
 
-def run_fold(data, test_vids, seed, return_model=False):
+def run_fold(data, test_vids, seed, return_model=False, tta=False):
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     tr = items(data, [v for v in data if v not in test_vids], TRAIN_STRIDE)
     te = items(data, test_vids)
@@ -121,12 +122,16 @@ def run_fold(data, test_vids, seed, return_model=False):
     model.eval()
     if return_model:
         return model
-    probs = []
+    probs, probs_flip = [], []
     with torch.no_grad():
         for x, _ in DataLoader(ClipDataset(data, te), batch_size=16, num_workers=4):
             with torch.autocast('cuda', dtype=torch.bfloat16):
                 probs.append(torch.softmax(model(x.to(DEV)).float(), 1).cpu().numpy())
+                if tta:                        # vodorovné zrcadlení (osa šířky), stejné jako augmentace v tréninku
+                    probs_flip.append(torch.softmax(model(x.flip(-1).to(DEV)).float(), 1).cpu().numpy())
     yte = np.array([data[v][1][k] for v, k in te])
+    if tta:
+        return yte, np.concatenate(probs), te, np.concatenate(probs_flip)
     return yte, np.concatenate(probs), te
 
 
@@ -136,6 +141,7 @@ def main():
     ap.add_argument('--seeds', type=int, nargs='+', default=[0])
     ap.add_argument('--out', default='med_video_results.json')
     ap.add_argument('--final', action='store_true')
+    ap.add_argument('--tta', action='store_true', help='uložit i predikce na zrcadleném videu (prob_flip)')
     a = ap.parse_args()
     if a.prepare:
         prepare()
@@ -153,10 +159,13 @@ def main():
     res = {'model': 'MViT-v2-S Kinetics-400', 'frames': N_FRAMES, 'epochs': EPOCHS, 'train_stride': TRAIN_STRIDE,
            'classes': MT.CLASSES, 'folds': MT.FOLDS, 'runs': []}
     for s in a.seeds:
-        ys, ps, ids = [], [], []
+        ys, ps, ids, pfs = [], [], [], []
         for fi, fold in enumerate(MT.FOLDS):
             print(f'seed {s}, fold {fi + 1}/5 (test videa {fold})', flush=True)
-            y, p, te = run_fold(data, fold, s)
+            out = run_fold(data, fold, s, tta=a.tta)
+            y, p, te = out[:3]
+            if a.tta:
+                pfs.append(out[3])
             ys.append(y); ps.append(p); ids += te
             r = MT.evaluate(y, p) if len(set(y)) > 1 else {}
             print(f'  fold acc {(p.argmax(1) == y).mean():.3f}, tř.acc {r.get("mean_class_acc", float("nan")):.3f}',
@@ -165,6 +174,11 @@ def main():
         r = MT.evaluate(y, p)
         r['seed'] = s
         r['pred'] = {'ids': ids, 'prob': np.round(p, 4).tolist()}
+        if a.tta:
+            pf = np.concatenate(pfs)
+            r['pred']['prob_flip'] = np.round(pf, 4).tolist()
+            rt = MT.evaluate(y, (p + pf) / 2)
+            print(f'  seed {s} s TTA: prům. přesnost po třídách {rt["mean_class_acc"]:.3f}', flush=True)
         res['runs'].append(r)
         print(f'seed {s}: acc {r["acc"]:.3f}, prům. přesnost po třídách {r["mean_class_acc"]:.3f}, '
               f'macro-F1 {r["macro_f1"]:.3f}, AUC abnorm. {r["abnormal_auc"]:.3f}, F1 {r["f1"]}', flush=True)
