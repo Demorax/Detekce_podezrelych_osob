@@ -4,6 +4,58 @@
 > Detekce zbraní (`weapon_training/`) je hotová a zdokumentovaná: trénink, MED test, nasazení v2, ARMED větev
 > a koncept kapitoly `weapon_training/docs/KAPITOLA_DETEKCE_ZBRANI.md` (~6 800 slov). Tady se jí dál nevěnuji.
 
+## Souhrn hlavních výsledků (k 2026-11-27, podklad pro kapitolu výsledků)
+
+Jen hlavní konfigurace; podrobnosti, ablace a výhrady v příslušných bodech níže. Všude 3 seedy (± = směrodatná
+odchylka), varianty pevně předem, nic se neladí na testu. Rychlost: volná RTX 3090, bod 6.
+
+**Úloha 1 – chování davu, MED** (31 videí, 5 tříd po snímcích, 5 foldů podle videí, 5 snímků/s):
+
+| metoda | prům. přesnost po třídách | macro-F1 | přesnost | AUC norm./abnorm. | rychlost |
+|---|---:|---:|---:|---:|---|
+| Rabiee et al. 2016 (latent emotion, LOSO, mírnější protokol) | 0,439 | – | – | – | – |
+| CNN + tok + osoby, Transformer (ruční příznaky, bod 7) | 0,549 | 0,525 | – | 0,818 | 15 ms/snímek + detekce osob |
+| MViT-v2-S, jeden model | 0,814 ± 0,007 | 0,822 | 0,867 | 0,937 | 21 ms/klip |
+| **MViT-v2-S, soubor 3 + zrcadlení + vyhlazení 2 s** | **0,841** | **0,851** | **0,888** | **0,957** | ~125 ms/klip (6×), offline |
+
+F1 po třídách (hlavní): Neutral 0,930, Panic 0,914, Fight 0,759, Congestion 0,878, Obstacle 0,776.
+
+**Úloha 2 – anomální pózy, ShanghaiTech Campus** (standardní protokol, 107 testovacích sekvencí, frame-level AUC):
+
+| metoda | AUC |
+|---|---:|
+| MPED-RNN (Morais et al. 2019) | 0,734 |
+| GRU autoenkodér (tato práce, 5 snímků/s) | 0,743 ± 0,001 |
+| GEPC (Markovitz et al. 2020) | 0,761 |
+| tok STG-NF, naše skelety 5 snímků/s | 0,787 ± 0,002 |
+| tok STG-NF, naše skelety 12 snímků/s, práh detektoru 0,5 | 0,826 ± 0,004 |
+| **tok STG-NF, naše skelety 12 snímků/s, práh detektoru 0,3 (hlavní)** | **0,832 ± 0,004** |
+| tok STG-NF (naše reimplementace), referenční skelety AlphaPose, 14 kloubů | 0,851 ± 0,001 |
+| STG-NF (Hirschorn & Avidan 2023, článek) | 0,859 |
+
+Rozdíl proti referenčním skeletům = hlavně záchyt osob detektorem (ne sada kloubů, šum bodů ani přerušené stopy).
+
+**Úloha 3 – rvačky / interakce, RWF-2000** (oficiální val 400 videí jako test, accuracy po videích):
+
+| metoda | accuracy (%) | F1 Fight | AUC |
+|---|---:|---:|---:|
+| skelety: BiLSTM nad dvojicí osob (tato práce) | 83,3 ± 0,1 | 0,823 | 0,883 |
+| Flow Gated Network (Cheng 2020) | 87,25 | – | – |
+| SPIL (Su 2020) / LG-SPIL (Su 2023, arXiv) | 89,3 / 90,0 | – | – |
+| Garcia-Cobo 2023 (nejlepší epocha vybraná na val) | 90,25 | – | – |
+| Structured Keypoint Pooling (Hachiuma 2023) | 93,4 | – | – |
+| CUE-Net (Senadeera 2024) | 94,00 | – | – |
+| **obraz: MViT-v2-S (tato práce)** | **94,9 ± 0,1** | **0,950** | **0,989** |
+
+Fúze obraz + skelety nepřidá (94,7 ± 0,4).
+
+**Demo (spojená pipeline, MED 005/010/015):** v4 bez falešných rvaček díky hradlu modelem davu (falešné poplachy
+rvaček na 28 kalibračních videích 67,5 -> 3,4 /h obraz, 54 -> 6,7 /h skelety); zbraně (ARMED) a opuštěné
+zavazadlo správně. Rychlost celé pipeline 1,0–1,8 FPS přesný / 2,9–6,6 FPS rychlý režim (bod 6).
+
+**Ještě neměřeno:** rychlost souboru MED se zrcadlením změřit (odhad výše = 6× jeden klip) a extrakce
+s prahem 0,3 (podle logu extrakce ~15 % pomalejší než 0,5).
+
 ## Aktualizace 2026-10-28 (Windows PC, data z PC i z Macu)
 
 Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí autora:
@@ -415,7 +467,11 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
 
   (*) Garcia-Cobo: plný text nedostupný (ScienceDirect 403), 90,25 % na validační sadě RWF jen v README autorů
   (github.com/atmguille/Violence-Detection-With-Human-Skeletons) – před citací ověřit v PDF, jinak citovat jako
-  údaj autorů. LG-SPIL (ověřeno 2026-11-19 v HTML verzi arXiv): tab. VI „Comparison with state-of-the-arts on the
+  údaj autorů. Ověřeno 2026-11-27 v notebookech repozitáře (`experiments/RWF-2000/notebooks/Best model - final
+  traning (last 20 epochs).ipynb`, `evaluate_best_model.ipynb`): 0,9025 = jeden běh (SEED 0), nejlepší z 20 epoch
+  podle val_accuracy na téže validační sadě (ModelCheckpoint save_best_only; ostatní epochy 0,8525–0,9025) ->
+  optimisticky zkreslené, výběr na testu. My hodnotíme pevný počet epoch, průměr 3 seedů. V textu uvést s touto
+  výhradou. LG-SPIL (ověřeno 2026-11-19 v HTML verzi arXiv): tab. VI „Comparison with state-of-the-arts on the
   RWF-2000 dataset“, LG-SPIL 90,0; ablace v tab. I–II uvádějí 89,3–89,8, tab. III–V 90,0; dělení na validační sadu
   v textu výslovně neuvádí. Obecné modely akcí podle téže tab. VI (Su 2023): TSN 81,5, I3D 83,4, 3D-ResNet101 82,6,
   ECO 83,7, Representation Flow 85,3, Flow Gated 87,3, TEA 86,9, TIN 87,2; bodové sítě PointNet++ 78,2,
