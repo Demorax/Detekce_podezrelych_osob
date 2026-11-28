@@ -54,7 +54,12 @@ _YOLO_MODEL = 'models/yolo/yolo11x.pt'
 # na rvačkách bez zbraní 7 -> 3 (conf>=0.10), 2 -> 0 (conf>=0.40); původní data mAP50 0.761.
 # Předchozí verze: models/weapon_detection_yolo11l_med/ (v1), models/weapon_detection_yolo11l/
 # (výchozí). Viz weapon_training/docs/TRAINING_REPORT.md §6b-6d.
-_WEAPON_MODEL = 'models/weapon_detection_yolo11l_med_v2/best.pt'
+# v4 (2026-11-28, v4a): data v2 + 285 těžkých negativ z RWF-2000 train (v2 hlásil gun/knife) + Sohas
+# (600 mobil/peněženka/bankovka/karta jako negativa, 600 pistol/knife jako zbraně), stejné hyperparametry.
+# Proti v2 (RTX 3090): normální videa RWF val s falešnou zbraní 40,5 % -> 10,0 %; Sohas test negativa
+# 40 % -> 5 %; MED 005 AP50 melee 0.634 -> 0.641; ARMED pipeline MED beze změny (bitka 005 90 -> 93 %,
+# klid 4 -> 4 poplachy); weapons_merged test mAP50 0.833 -> 0.809. Viz weapon_training/v4_eval.json.
+_WEAPON_MODEL = 'models/weapon_detection_yolo11l_med_v4/best.pt'
 
 # COCO třídy YOLO11x relevantní pro podezřelé chování (BEZ person - tu řeší RT-DETR)
 COCO_HIGH_THREAT = {

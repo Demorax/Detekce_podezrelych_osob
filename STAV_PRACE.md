@@ -16,7 +16,7 @@ odchylka), varianty pevně předem, nic se neladí na testu. Rychlost: volná RT
 | Rabiee et al. 2016 (latent emotion, LOSO, mírnější protokol) | 0,439 | – | – | – | – |
 | CNN + tok + osoby, Transformer (ruční příznaky, bod 7) | 0,549 | 0,525 | – | 0,818 | 15 ms/snímek + detekce osob |
 | MViT-v2-S, jeden model | 0,814 ± 0,007 | 0,822 | 0,867 | 0,937 | 21 ms/klip |
-| **MViT-v2-S, soubor 3 + zrcadlení + vyhlazení 2 s** | **0,841** | **0,851** | **0,888** | **0,957** | ~125 ms/klip (6×), offline |
+| **MViT-v2-S, soubor 3 + zrcadlení + vyhlazení 2 s** | **0,841** | **0,851** | **0,888** | **0,957** | 102 ms/klip (4,2×), offline |
 
 F1 po třídách (hlavní): Neutral 0,930, Panic 0,914, Fight 0,759, Congestion 0,878, Obstacle 0,776.
 
@@ -29,11 +29,13 @@ F1 po třídách (hlavní): Neutral 0,930, Panic 0,914, Fight 0,759, Congestion 
 | GEPC (Markovitz et al. 2020) | 0,761 |
 | tok STG-NF, naše skelety 5 snímků/s | 0,787 ± 0,002 |
 | tok STG-NF, naše skelety 12 snímků/s, práh detektoru 0,5 | 0,826 ± 0,004 |
-| **tok STG-NF, naše skelety 12 snímků/s, práh detektoru 0,3 (hlavní)** | **0,832 ± 0,004** |
+| **tok STG-NF, naše skelety 12 snímků/s, práh detektoru 0,3 (hlavní, 2 běhy × 3 seedy)** | **0,830 ± 0,006** |
+| soubor 3 toků (průměr z-skóre) | 0,830 |
 | tok STG-NF (naše reimplementace), referenční skelety AlphaPose, 14 kloubů | 0,851 ± 0,001 |
 | STG-NF (Hirschorn & Avidan 2023, článek) | 0,859 |
 
 Rozdíl proti referenčním skeletům = hlavně záchyt osob detektorem (ne sada kloubů, šum bodů ani přerušené stopy).
+Trénink toku na GPU není deterministický (stejný seed ±1 bod), rozdíl prahů 0,5 / 0,3 je v rámci tohoto šumu.
 
 **Úloha 3 – rvačky / interakce, RWF-2000** (oficiální val 400 videí jako test, accuracy po videích):
 
@@ -53,8 +55,24 @@ Fúze obraz + skelety nepřidá (94,7 ± 0,4).
 rvaček na 28 kalibračních videích 67,5 -> 3,4 /h obraz, 54 -> 6,7 /h skelety); zbraně (ARMED) a opuštěné
 zavazadlo správně. Rychlost celé pipeline 1,0–1,8 FPS přesný / 2,9–6,6 FPS rychlý režim (bod 6).
 
-**Ještě neměřeno:** rychlost souboru MED se zrcadlením změřit (odhad výše = 6× jeden klip) a extrakce
-s prahem 0,3 (podle logu extrakce ~15 % pomalejší než 0,5).
+**Demo na RWF-2000 (2026-11-28):** režim `--close-camera` (model davu vypnutý – učený jen na MED shora,
+na blízké kamery se nepřenáší), ARMED až po 5 vzorcích s detekcí, při potvrzené rvačce z obrazu je celý snímek
+červený. Test na 20 náhodných val videích, na kterých se nic neladilo (`rwf_eval20_selection.txt`, seed 2026):
+rvačka z obrazu 9/10 rvaček, 0/10 falešných; skelety 7/10, 4/10 falešných (proto bez zvýraznění, jen v panelu);
+falešný ARMED 1/10 s detektorem zbraní v2 -> 0/10 s v4. MED demo s v4 (`demo_outputs/full_v5`): stejné poplachy
+jako v4 demo, ARMED v bitce 005 o 0,6 s později (29,0 s proti 28,4 s).
+
+**Detektor zbraní v4 (2026-11-28, nasazen):** v2 + těžká negativa z RWF-2000 train + Sohas (negativa i zbraně),
+stejné hyperparametry, varianta vybraná předem na validaci. Normální videa RWF val s falešnou zbraní 40,5 % ->
+10,0 %, Sohas test negativa 40 % -> 5 %, MED 005 AP50 melee 0,634 -> 0,641, ARMED na MED beze změny;
+weapons_merged test mAP50 0,833 -> 0,809. Podrobně `weapon_training/docs/TRAINING_REPORT.md` §6i.
+
+Rychlost souboru MED (2026-11-27, `med_speed_ensemble.py`, `med_speed_ensemble.json`, RTX 3090, bf16, klip
+16 × 224 × 224, dávka 1, medián ze 100 průchodů): 1 model 24,3 ms, 1 model + zrcadlení 37,0 ms (obě verze klipu
+v jedné dávce), soubor 3 modelů 83,9 ms, **soubor 3 + zrcadlení 101,6 ms** (~10 klipů/s, model davu se volá
+1× za vzorek, takže stačí i pro 5 snímků/s; vyhlazení ale vidí 1 s dopředu -> jen offline / se zpožděním 1 s).
+Na GPU při měření běžely klienty Steam/Riot (vytížení ~11 %), proto 1 model 24 ms proti dřívějším 21–22 ms.
+Extrakce skeletů s prahem 0,3 je podle logu ~15 % pomalejší než s 0,5 (330 trénovacích videí 403 vs. 352 min).
 
 ## Aktualizace 2026-10-28 (Windows PC, data z PC i z Macu)
 
@@ -281,7 +299,18 @@ Body tabulky „Co chybí do odevzdání“, které šly udělat bez rozhodnutí
   Nižší práh detektoru zlepší tok o 0,6–0,8 bodu, oba způsoby jsou v rámci rozptylu seedů shodné -> zlepšení
   dělá vyšší záchyt osob na testu, ne trénink. Hlavní výsledek úlohy 2 (konzistentní pipeline): **0,832 ± 0,004**;
   referenční skelety se stejnou metodou 0,851, článek STG-NF 0,859. Pro demo / MED zůstává práh 0,5 (nezkoušeno,
-  víc detekcí = víc falešných osob v davu). Pro text: hlavní výsledek vlastní pipeline 0,826, horní mez se stejnou metodou na
+  víc detekcí = víc falešných osob v davu).
+
+  **Soubor toků přes seedy + opakovatelnost** (2026-11-27, `shanghai_stgnf.py ... --ensemble`,
+  `shanghai_stgnf_step2_c30_ens.json`, log `shanghai_stgnf_step2_c30_ens.log`; skóre oken každého seedu
+  z-normalizované statistikou trénovacích oken, průměr přes 3 seedy, varianta pevně předem): opakovaný běh téže
+  konfigurace 0,3/0,3 dal seedy 0,819 / 0,828 / 0,835 (průměr 0,828 ± 0,007) místo 0,829 / 0,829 / 0,837 ->
+  trénink toku na GPU není deterministický, stejný seed se liší až o 1 bod. **Soubor 3 toků: 0,830**, tedy žádný
+  zisk proti průměru jednotlivých (na MED soubor pomohl +1,9 bodu, tady modely chybují podobně).
+  Důsledek pro interpretaci: přes oba běhy (6 modelů) je práh 0,3 na **0,830 ± 0,006** proti 0,826 ± 0,004 při
+  prahu 0,5 -> zlepšení ~0,4 bodu je v rámci šumu mezi běhy; nižší práh tedy nanejvýš mírně pomáhá. Do textu
+  uvádět 0,83 a rozdíl prahů jako nevýznamný; robustní závěr zůstává rozbor rozdílu proti referenčním skeletům
+  (pokrytí osob, ne sada kloubů). Pro text: hlavní výsledek vlastní pipeline 0,826, horní mez se stejnou metodou na
   referenčních skeletech 0,851.
   Referenční skelety slouží jen k tomuto rozboru, hlavní výsledek práce zůstává na vlastní pipeline.
 - **Bod 4: spojená pipeline / demo** (2026-10-29, `demo_pipeline.py`, modely `models/behavior/` z

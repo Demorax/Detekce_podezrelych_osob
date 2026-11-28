@@ -1,0 +1,131 @@
+{
+ "v2": {
+  "weights": "../models/weapon_detection_yolo11l_med_v2/best.pt",
+  "val": {
+   "mAP50_all": 0.7027861267042405,
+   "AP50_gun": 0.8346998881625356,
+   "AP50_knife": 0.5135876226422048,
+   "AP50_melee": 0.760070869307981
+  },
+  "wm_test": {
+   "mAP50_all": 0.8333290139863264,
+   "AP50_gun": 0.8378438078603382,
+   "AP50_knife": 0.9217028338770384,
+   "AP50_melee": 0.740440400221603
+  },
+  "sohas_test": {
+   "mAP50_all": 0.6384288873894084,
+   "AP50_gun": 0.7030384247949578,
+   "AP50_knife": 0.5738193499838591
+  },
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.4,
+   "gun": 0.240625,
+   "knife": 0.1625,
+   "melee": 0.00625
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.405,
+   "ge5_frames": 0.12,
+   "videos_gun": 0.34,
+   "videos_knife": 0.005,
+   "videos_melee": 0.09
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.71,
+   "ge5_frames": 0.18,
+   "videos_gun": 0.63,
+   "videos_knife": 0.02,
+   "videos_melee": 0.17
+  }
+ },
+ "v4a": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v4a/weights/last.pt",
+  "val": {
+   "mAP50_all": 0.815701303843625,
+   "AP50_gun": 0.8963003575057896,
+   "AP50_knife": 0.7693729841826404,
+   "AP50_melee": 0.7814305698424451
+  },
+  "wm_test": {
+   "mAP50_all": 0.8094445647190782,
+   "AP50_gun": 0.8379000110972527,
+   "AP50_knife": 0.8751741689736049,
+   "AP50_melee": 0.7152595140863772
+  },
+  "sohas_test": {
+   "mAP50_all": 0.885101216223589,
+   "AP50_gun": 0.8489841577670547,
+   "AP50_knife": 0.9212182746801232
+  },
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.05,
+   "gun": 0.03125,
+   "knife": 0.01875,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.1,
+   "ge5_frames": 0.03,
+   "videos_gun": 0.035,
+   "videos_knife": 0.015,
+   "videos_melee": 0.05
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.145,
+   "ge5_frames": 0.025,
+   "videos_gun": 0.075,
+   "videos_knife": 0.005,
+   "videos_melee": 0.075
+  }
+ },
+ "v4b": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v4b/weights/last.pt",
+  "val": {
+   "mAP50_all": 0.8143465765692127,
+   "AP50_gun": 0.904650478616325,
+   "AP50_knife": 0.751755415023639,
+   "AP50_melee": 0.786633836067674
+  },
+  "wm_test": {
+   "mAP50_all": 0.8159152822932132,
+   "AP50_gun": 0.8354480740097152,
+   "AP50_knife": 0.8908274921008097,
+   "AP50_melee": 0.7214702807691149
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8806897208030251,
+   "AP50_gun": 0.8400413229077166,
+   "AP50_knife": 0.9213381186983336
+  },
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.053125,
+   "gun": 0.03125,
+   "knife": 0.01875,
+   "melee": 0.003125
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.105,
+   "ge5_frames": 0.025,
+   "videos_gun": 0.045,
+   "videos_knife": 0.01,
+   "videos_melee": 0.055
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.135,
+   "ge5_frames": 0.015,
+   "videos_gun": 0.07,
+   "videos_knife": 0.01,
+   "videos_melee": 0.07
+  }
+ }
+}

@@ -108,3 +108,15 @@ popsané zvlášť v `weapon_training/docs/DATASETS.md`.
 
 ### Roboflow Universe (datasety zbraní)
 - Viz `weapon_training/docs/DATASETS.md` (6 datasetů, licence CC BY 4.0 a další, odkazy a verze).
+
+### Sohas (Small Objects Handled Similarly to a weapon)
+- Autoři: Pérez-Hernández, Tabik, Lamas, Olmos, Fujita, Herrera (Knowledge-Based Systems 194, 105590, 2020,
+  doi 10.1016/j.knosys.2020.105590), Univerzita v Granadě (DaSCI).
+- Odkaz: https://github.com/ari-dasci/OD-WeaponDetection, složka
+  `Weapons and similar handled objects/Sohas_weapon-Detection-YOLOv5` (stažena jen tato složka, sparse git clone,
+  2026-11-27) -> `data/Sohas_repo/`.
+- Obsah: 6 tříd pistol, knife, smartphone, bill, purse, card (asi 5 859 obrázků, převážně fotky z webu a YouTube,
+  předměty v ruce zblízka).
+- Licence: CC BY-SA 4.0 (README a License.md repozitáře; postranní panel GitHubu uvádí CC BY 4.0).
+- Použití: obrázky tříd smartphone / purse / bill / card jako těžká negativa pro detektor zbraní
+  (falešné „gun“ na mobil a peněženku v ruce, demo RWF-2000).

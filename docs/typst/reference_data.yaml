@@ -221,3 +221,23 @@ stgnf2023:
   serial-number:
     arxiv: "2211.10946"
   url: https://github.com/orhir/STG-NF
+
+sohas2020:
+  # dataset Sohas (zbraně a podobně držené předměty: mobil, peněženka, bankovka, karta) – těžká negativa
+  type: article
+  title: "Object Detection Binary Classifiers methodology based on deep learning to identify small objects handled similarly: Application in video surveillance"
+  author:
+    - Pérez-Hernández, Francisco
+    - Tabik, Siham
+    - Lamas, Alberto
+    - Olmos, Roberto
+    - Fujita, Hamido
+    - Herrera, Francisco
+  date: 2020
+  parent:
+    type: periodical
+    title: Knowledge-Based Systems
+  volume: 194
+  page-range: "105590"
+  doi: 10.1016/j.knosys.2020.105590
+  url: https://github.com/ari-dasci/OD-WeaponDetection

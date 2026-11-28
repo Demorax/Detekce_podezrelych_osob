@@ -230,6 +230,8 @@ def main():
     ap.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2])
     ap.add_argument('--skeletons', default=str(SK), help='např. data/ShanghaiTech/skeletons_step2')
     ap.add_argument('--train-stride', type=int, default=1)
+    ap.add_argument('--ensemble', action='store_true',
+                    help='navíc soubor toků přes seedy: skóre oken z-normalizovaná statistikou trénovacích oken, průměr')
     ap.add_argument('--test-skeletons', default=None, help='jiné skelety jen pro test (trénink z --skeletons)')
     ap.add_argument('--out', default='shanghai_stgnf_results.json')
     a = ap.parse_args()
@@ -239,6 +241,7 @@ def main():
     ae_x = torch.from_numpy(np.concatenate([d['win'] for d in train.values() if len(d['win'])]))
     fl_x = torch.from_numpy(np.concatenate([d['pose'] for d in train.values() if len(d['pose'])]))
     print(f'trénovacích oken {len(fl_x)}, test {len(test)} sekvencí, {len(y)} snímků', flush=True)
+    ens = []
     res = {'window': a.window, 'skeletons': a.skeletons, 'test_skeletons': a.test_skeletons, 'train_stride': a.train_stride, 'n_train_windows': int(len(fl_x)), 'n_test_frames': int(len(y)), 'runs': []}
     for seed in a.seeds:
         ae = train_ae(ae_x, seed)
@@ -249,11 +252,21 @@ def main():
         s['AE+tok'] = {k: (s['AE'][k] - tr_ae.mean()) / tr_ae.std() + (s['tok'][k] - tr_fl.mean()) / tr_fl.std()
                        for k in test}
         run = {'seed': seed}
+        if a.ensemble:
+            ens.append({k: (v - tr_fl.mean()) / tr_fl.std() for k, v in s['tok'].items()})
         for m, sm in s.items():
             for name, fn in (('nase', frames_nase), ('stgnf', frames_stgnf)):
                 run[f'{m}|{name}'] = float(roc_auc_score(y, fn(test, sm)))
         print(f'seed {seed}: ' + ', '.join(f'{k} {v:.3f}' for k, v in run.items() if k != 'seed'), flush=True)
         res['runs'].append(run)
+        with open(a.out, 'w', encoding='utf-8') as f:
+            json.dump(res, f, indent=1, ensure_ascii=False)
+    if a.ensemble:
+        se = {k: np.mean([e[k] for e in ens], 0) for k in test}
+        res['ensemble_tok'] = {n: float(roc_auc_score(y, fn(test, se)))
+                               for n, fn in (('nase', frames_nase), ('stgnf', frames_stgnf))}
+        print(f'soubor toků ({len(ens)} seedů): ' + ', '.join(f'{k} {v:.3f}' for k, v in res['ensemble_tok'].items()),
+              flush=True)
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(res, f, indent=1, ensure_ascii=False)
     keys = [k for k in res['runs'][0] if k != 'seed']

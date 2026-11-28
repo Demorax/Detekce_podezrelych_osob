@@ -1,0 +1,8 @@
+Fight/6Rl7q_kXYbg_2 0.997 ['data/RWF-2000/videos/val/Fight\\6Rl7q_kXYbg_2.avi']
+Fight/RIXaF_TkLlU_1 0.999 ['data/RWF-2000/videos/val/Fight\\RIXaF_TkLlU_1.avi']
+Fight/e5Dmmply_2 0.977 ['data/RWF-2000/videos/val/Fight\\e5Dmmply_2.avi']
+NonFight/fO2vb61DcUk_0 0.005 ['data/RWF-2000/videos/val/NonFight\\fO2vb61DcUk_0.avi']
+NonFight/scznszmE_0 0.001 ['data/RWF-2000/videos/val/NonFight\\scznszmE_0.avi']
+12 8
+NonFight/1W8hsVvyKt4_1 0.998
+Fight/MxkTo5F-nvU_2 0.024

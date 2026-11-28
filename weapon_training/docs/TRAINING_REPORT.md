@@ -981,6 +981,46 @@ Výstupy: `v3_eval_test005.txt`, `v3_calibrate_melee.txt`, `v2pc_calibrate_melee
 
 ---
 
+## 6i. Model v4: těžká negativa z RWF-2000 a dataset Sohas (2026-11-28, Windows PC) – NASAZENO
+
+**Proč.** Na blízkých kamerách RWF-2000 (demo úlohy 3) v2 hlásil `gun` na autech, stolech, rukou, mobilech
+a peněženkách: falešná detekce nad nasazeným prahem v 38 % normálních trénovacích videí RWF
+(`mine_rwf_negatives.py`), u dema poplach ARMED na mobilu / peněžence v ruce.
+
+**Data** (`build_v4_dataset.py`, jen train, hyperparametry identické s v2/v3, nasazuje se `last.pt`):
+* dataset v2 beze změny,
+* 285 snímků z RWF-2000 **train**/NonFight, kde v2 hlásil gun/knife (prázdné labely; 20 % videí do validace).
+  Fight split a snímky s `melee` se nepoužily – výřezy ukázaly i skutečné tyče a nože,
+* Sohas train (Pérez-Hernández a kol. 2020, CC BY-SA 4.0): 600 obrázků jen s mobilem / peněženkou /
+  bankovkou / kartou (prázdné labely) a 600 obrázků se zbraní (pistol → gun, knife → knife), aby negativa
+  nesnížila jistotu na skutečných zbraních jako u v3,
+* varianta v4b navíc 4× opakuje 26 pozitivních MED framů (melee).
+
+**Výběr varianty předem jen podle validace** (710 obr.: validace v2 + 300 weapons_merged/val + RWF a Sohas
+mimo trénink): mAP50 v4a 0,816, v4b 0,814 → v4a (při shodě v4a). Testy se pro výběr nepoužily.
+
+**Testy (RTX 3090, nasazené prahy gun 0,35 / knife 0,30 / melee 0,20; `eval_v4.py` → `v4_eval.json`):**
+
+| | v2 | **v4a** | v4b |
+|---|---:|---:|---:|
+| RWF-2000 **val** NonFight: videa s falešnou zbraní (≥1 snímek / ≥5 snímků) | 40,5 % / 12,0 % | **10,0 % / 3,0 %** | 10,5 % / 2,5 % |
+| RWF-2000 val NonFight: videa s falešným `gun` | 34,0 % | **3,5 %** | 4,5 % |
+| Sohas **test** negativa (320 obr.): obrázky s falešnou zbraní | 40,0 % | **5,0 %** | 5,3 % |
+| Sohas test AP50 gun / knife | 0,703 / 0,574 | **0,849 / 0,921** | 0,840 / 0,921 |
+| MED 005 AP50 melee (`v4_eval_test005.txt`) | 0,634 | **0,641** | 0,646 |
+| MED 005 ověřovací polovina, conf 0,20: P / R | 1,00 / 0,31 | 0,95 / 0,29 | 1,00 / 0,34 |
+| MED rvačky bez zbraní, framy s poplachem melee @0,20 | 2 / 24 | 1 / 24 | 0 / 24 |
+| weapons_merged **test** mAP50 (gun / knife / melee) | 0,833 (0,838 / 0,922 / 0,740) | 0,809 (0,838 / 0,875 / 0,715) | 0,816 |
+| ARMED pipeline MED (nasazené nastavení): bitka 005 / poplachy rvačky / klid | 90 % / 5 / 4 | 93 % / 6 / 4 | – |
+
+Ve Fight videích RWF val klesl podíl videí s detekcí zbraně 71 % → 14,5 % (tam jsou ale i skutečné zbraně,
+pro informaci).
+
+**Rozhodnutí:** v4a je lepší na negativech (RWF, Sohas, MED rvačky) a na testu 005 (AP50), ARMED na MED
+beze změny → nasazeno (`models/weapon_detection_yolo11l_med_v4/best.pt`, `suspicious_detector._WEAPON_MODEL`).
+Cena: mírné zapomenutí na původních webových datech (weapons_merged test 0,833 → 0,809, hlavně nůž).
+Prahy se nepřelaďovaly. v4b vyšla na testu 005 o chlup lépe, ale výběr byl předem daný validací.
+
 ## 7. Známá omezení
 
 1. **Domain gap web/sport → CCTV** není odstraněn, jen zmírněn augmentací

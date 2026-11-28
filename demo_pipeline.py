@@ -5,7 +5,8 @@ Na každém vzorkovaném snímku (5 snímků/s):
   1. osoby (RT-DETR) + skelety (ViTPose-Huge, CrowdPose 14 bodů); --fast = jeden průchod RT-DETR a fp16 pózy,
   2. objekty: YOLO11x COCO (zbraně, zavazadla) + vlastní detektor zbraní v2 (gun/knife/melee)
      + detektor nově odložených nehybných předmětů z modelu pozadí (static_object_detector.py),
-  3. tracker osob a objektů, vlastnictví zavazadel, pravidlo opuštění, ARMED (zbraň u zápěstí),
+  3. tracker osob a objektů, vlastnictví zavazadel, pravidlo opuštění, ARMED (zbraň u zápěstí);
+     poplach ARMED až po ARMED_ALERT_MIN snímcích s detekcí zbraně u osoby (1 s), ne po 2,
   4. chování davu (úloha 1 zadání), 5 tříd MED nad posledními 16 vzorkovanými snímky (3,2 s): obrazový
      MViT-v2-S doučený na MED bez demo videí (med_video.py --final, models/behavior/crowd_video.pt);
      bez něj původní ResNet-18 + optický tok + osoby (YOLO11x) → Transformer,
@@ -14,6 +15,8 @@ Na každém vzorkovaném snímku (5 snímků/s):
      Ve scénách davu (MED) se model z RWF přenáší špatně (AUC 0,82, 67 falešných poplachů za hodinu), proto
      vyhodnocení počítá jen při souhlasu modelu davu, P(Fight) > FIGHT_THR v tomtéž vzorku (med_fight_transfer.py:
      3,4 falešného/h, 6/7 rvaček). Pro bližší kamery typu RWF bez davu --no-fight-gate.
+     --close-camera (kamery typu RWF-2000): model davu se vůbec nevyhodnocuje (učený jen na MED, kde je dav
+     snímaný shora, na blízké kamery se nepřenáší) a modely rvaček běží bez hradla.
      Stejné hradlo platí pro skeletový model rvaček (útěk při panice v něm vypadá jako rvačka;
      med_fight_skeleton_transfer.py: 54 -> 6,7 falešného/h, 6/7 -> 5/7 rvaček).
      Navíc BiLSTM s attention nad posledními 10 skelety každé osoby (2 s) jako odhad u jednotlivých osob,
@@ -61,6 +64,7 @@ FIGHT_CONFIRM = 3           # rvačka ze skeletů: skóre nad prahem 3 vzorky po
 VIDEO_FIGHT_SEC = 5.0       # obrazový model rvaček: okno jako klipy RWF-2000 (~5 s)
 VIDEO_FIGHT_EVERY = 5       # vyhodnotit každý 5. vzorek (1× za sekundu)
 VIDEO_FIGHT_CONFIRM = 2     # poplach po 2 vyhodnoceních nad prahem po sobě (2 s)
+ARMED_ALERT_MIN = 5         # ARMED poplach a červený rámeček až po 5 vzorcích s detekcí zbraně (1 s)
 FIGHT_GATE = True           # modely rvaček z RWF jen při souhlasu modelu davu (med_fight_*transfer.py)
 
 
@@ -219,8 +223,12 @@ def draw(frame, st, t_sec):
         col = {'static_object': (255, 0, 255)}.get(o['label'], (0, 0, 255) if o['label'] in AOD.HIGH_THREAT_LABELS else (255, 160, 0))
         cv2.rectangle(v, (int(b[0]), int(b[1])), (int(b[2]), int(b[3])), col, 2 if o['abandoned'] else 1)
         tv.append((('OPUŠTĚNO ' if o['abandoned'] else '') + o['label'], (int(b[0]), int(b[3]) + 13), col, 12))
-    # panel
     h, w = v.shape[:2]
+    if st.get('fight_active'):                   # potvrzená rvačka (obraz): celý snímek červeně
+        v = cv2.addWeighted(v, 0.75, np.full_like(v, (0, 0, 255)), 0.25, 0)
+        cv2.rectangle(v, (0, 0), (w - 1, h - 1), (0, 0, 255), 10)
+        tv.append(('RVAČKA', (18, 42), (255, 255, 255), 30))
+    # panel
     pw = 250
     panel = np.full((h, pw, 3), 30, np.uint8)
     y = 22
@@ -233,6 +241,9 @@ def draw(frame, st, t_sec):
             p = st['crowd'][k]
             cv2.rectangle(panel, (95, y - 12), (95 + int(140 * p), y - 2), (0, 200, 255) if k == top else (110, 110, 110), -1)
             tp.append((CZ[cname], (10, y - 1), (255, 255, 255), 13))
+    elif st.get('crowd_off'):
+        y += 20
+        tp.append(('vypnuto (blízká kamera)', (10, y - 1), (140, 140, 140), 13))
     y += 30
     vf = st.get('fight_video')
     tp.append((f'Rvačka (obraz, 5 s): {"-" if vf is None else f"{vf:.0%}"}', (10, y),
@@ -258,7 +269,13 @@ def main():
     ap.add_argument('--max-sec', type=float, default=None)
     ap.add_argument('--no-fight-gate', action='store_true',
                     help='poplachy modelů rvaček bez souhlasu modelu davu (kamery typu RWF-2000)')
+    ap.add_argument('--close-camera', action='store_true',
+                    help='blízká kamera bez davu: model davu vypnutý, rvačky bez hradla (implikuje --no-fight-gate)')
+    ap.add_argument('--armed-min', type=int, default=ARMED_ALERT_MIN,
+                    help='počet vzorků s detekcí zbraně u osoby před poplachem ARMED')
     a = ap.parse_args()
+    if a.close_camera:
+        a.no_fight_gate = True
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     name = Path(a.video).stem
 
@@ -285,7 +302,8 @@ def main():
     hist = {}                                  # tid -> deque[(sampled_idx, skeleton)]
     recent = deque(maxlen=FLOW_GAP + 1)        # posledních pár snímků pro optický tok
     events, alerts, timings = [], [], []
-    st = {'persons': [], 'objects': [], 'crowd': None, 'fight_scene': None, 'fight_video': None, 'alerts': alerts}
+    st = {'persons': [], 'objects': [], 'crowd': None, 'fight_scene': None, 'fight_video': None, 'alerts': alerts,
+          'crowd_off': a.close_camera}
     armed_prev, fight_run, fight_last_alert = set(), 0, -1e9
     fight_video, vfight_run, vfight_last_alert = None, 0, -1e9
     crowd_run, crowd_last_alert = ('Neutral', 0), {}
@@ -311,7 +329,9 @@ def main():
                                             min_ownership_frames=AOD.DEFAULT_MIN_OWNERSHIP_FRAMES):
                 alerts.append({'t': round(t_sec, 1), 'type': f'opuštěno: {al["label"]}', 'box': al['box']})
             # chování
-            if beh.crowd_video is not None:
+            if a.close_camera:
+                crowd = None
+            elif beh.crowd_video is not None:
                 crowd = beh.crowd_video_step(frame)
             else:                              # osoby YOLO11x jen pro příznaky původního modelu davu
                 yp = det.coco(frame, classes=[0], conf=0.25, imgsz=1280, device=DEV, verbose=False)[0]
@@ -339,7 +359,8 @@ def main():
                 pe = beh.pose_error(sks) if len(sks) >= beh.p_T else None
                 if fp is not None:
                     fights.append(fp)
-                persons.append({'id': tid, 'box': p['box'].tolist(), 'skeleton': sk, 'armed': bool(p.get('armed')),
+                persons.append({'id': tid, 'box': p['box'].tolist(), 'skeleton': sk, 'armed': bool(p.get('armed')) and p.get('armed_count', 0) >= a.armed_min,
+                                'armed_count': int(p.get('armed_count', 0)),
                                 'fight': fp, 'pose_err': pe, 'pose_anom': pe is not None and pe > beh.p_thr})
             for tid in [t for t in hist if t not in pt.tracks]:
                 del hist[tid]
@@ -362,11 +383,13 @@ def main():
             objects = [{'box': np.asarray(o['box']).tolist(), 'label': o['label'], 'abandoned': bool(o.get('alerted'))}
                        for o in otr.values()]
             st = {'persons': persons, 'objects': objects, 'crowd': crowd, 'fight_scene': fight_scene,
-                  'fight_video': fight_video, 'alerts': alerts}
+                  'fight_video': fight_video, 'alerts': alerts, 'crowd_off': a.close_camera,
+                  'fight_active': vfight_run >= VIDEO_FIGHT_CONFIRM}
             torch.cuda.synchronize()
             timings.append(time.perf_counter() - t0)
             events.append({'t': round(t_sec, 2), 'crowd': None if crowd is None else dict(zip(MT.CLASSES, map(float, crowd))),
                            'fight_scene': fight_scene, 'fight_video': fight_video, 'n_persons': len(persons), 'armed': sorted(armed_now),
+                           'armed_count': {p['id']: p['armed_count'] for p in persons if p['armed_count']},
                            'pose_anomalous': [p['id'] for p in persons if p['pose_anom']],
                            'objects': [(o['label'], o['abandoned']) for o in objects]})
             si += 1
@@ -375,7 +398,7 @@ def main():
         writer.write(draw(frame, st, i / fps))
         i += 1
     writer.release()
-    res = {'video': a.video, 'mode': 'fast' if a.fast else 'precise', 'sampled_frames': si,
+    res = {'video': a.video, 'mode': 'fast' if a.fast else 'precise', 'close_camera': a.close_camera, 'armed_min': a.armed_min, 'sampled_frames': si,
            'mean_ms_per_sampled_frame': float(np.mean(timings) * 1000),
            'fps_processing': float(1 / np.mean(timings)), 'realtime_factor_at_5fps': float(5 * np.mean(timings)),
            'alerts': alerts, 'frames': events}

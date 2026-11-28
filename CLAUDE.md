@@ -105,7 +105,7 @@ MP4 Videos → extract_frames.py → JPEG Frames (2 FPS)
 ## Weapon / Dangerous Object Detection
 
 - Custom YOLO11l detector (classes `gun`, `knife`, `melee`) wired into `suspicious_detector.py`; deployed weights
-  `models/weapon_detection_yolo11l_med_v2/best.pt` (not in git). ARMED flagging in `abandoned_object_detector.py`
+  `models/weapon_detection_yolo11l_med_v4/best.pt` (not in git; v4 = v2 + RWF/Sohas hard negatives). ARMED flagging in `abandoned_object_detector.py`
   needs `--armed`.
 - Everything about it (training, datasets, annotation, results, scripts) lives in `weapon_training/`;
   start with `weapon_training/docs/README.md`.
