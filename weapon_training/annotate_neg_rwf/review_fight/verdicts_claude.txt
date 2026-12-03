@@ -1,0 +1,233 @@
+# Claude: verdikt k detekcím z Fight (vše neuvedené = F, jasně falešná). Formát: id verdikt [poznámka]
+# W:gun / W:knife / W:melee = skutečná zbraň (box od detektoru jen orientační), ? = nejisté -> rozhodne člověk
+7 ? tyč u gauče
+8 ? tyč u gauče
+15 ? tmavý předmět v ruce
+20 ? hůl/tyč v ruce
+32 ? předmět v ruce, výtah
+35 ? tmavý předmět u podlahy
+37 ? tmavý předmět u podlahy
+38 ? tmavý předmět u podlahy
+39 ? tmavý předmět u podlahy
+50 ? svislý pruh na zádech
+64 ?
+72 ? předmět v ruce
+79 ?
+82 ? krátký předmět v ruce
+83 ?
+90 ? švihaný předmět
+91 ? švihaný předmět
+92 ? švihaný předmět
+94 ? švihaný předmět
+95 ? švihaný předmět
+96 ?
+97 ? dlouhá tyč, výtah
+103 ? lahev?
+105 ? dlouhá zbraň u pultu (loupež)
+106 ? dlouhá zbraň u pultu (loupež)
+108 ?
+132 ?
+133 ? předmět v ruce při úderu
+138 ? nůž?
+140 ? švihaný předmět
+142 W:melee? tyč/pálka v ruce
+143 ? čepel?
+147 ?
+155 ?
+157 ?
+158 ? předmět na pultu
+159 W:gun pistole v ruce
+160 W:gun pistole v ruce
+161 W:gun pistole
+166 ?
+167 W:gun pistole v ruce
+173 ?
+177 ?
+179 ? švihaný předmět v obchodě
+180 ? maskovaný lupič, dlouhý předmět
+181 ?
+203 ?
+206 ? světlá čepel?
+207 ? tmavá tyč
+212 ? čepel?
+219 ?
+220 ? tyč nahoře
+221 ?
+231 ? tyč v ruce
+235 ?
+236 ?
+237 ?
+240 ?
+242 ? světlý podlouhlý předmět
+246 ? tmavý podlouhlý předmět na zemi
+252 ?
+256 ?
+261 ?
+264 ? světlá tyč
+265 ? světlá tyč
+272 ?
+288 W:melee světlá tyč/pálka v ruce
+289 W:melee světlá tyč/pálka v ruce
+290 ?
+291 ?
+293 ? tmavý zahnutý předmět (páčidlo/hůl?)
+294 W:melee tyč v rukou
+297 ?
+298 ?
+302 ? světlá tyč
+304 ? předmět v napřažené ruce
+307 W:melee? dlouhá tyč při úderu
+308 ? tmavé tyče
+312 ? tyč
+313 ? tyč
+319 ?
+331 ?
+350 ?
+351 W:melee? tmavá tyč v ruce
+353 ?
+354 ?
+357 ?
+358 ? tmavý předmět v ruce
+367 ?
+369 ?
+370 ?
+371 W:melee? tmavá tyč/mačeta v ruce
+373 W:melee? tmavá tyč/mačeta v ruce
+374 W:melee? tmavá tyč/mačeta v ruce
+375 W:gun velká pistole v ruce (autobus)
+376 ?
+377 ?
+394 ?
+399 ?
+400 ?
+401 ?
+413 ? světlý svislý předmět
+414 ? světlý svislý předmět
+419 ?
+421 ?
+422 ?
+426 ? tmavý předmět v ruce
+429 W:knife? mačeta/nůž v ruce na ulici
+432 ? světlá čepel?
+439 ? tmavý předmět na pultu
+440 ?
+443 W:gun pistole v ruce lupiče
+445 ?
+446 W:melee tyč/pálka v ruce
+447 ? tyč
+448 W:gun? pistole v ruce
+449 W:gun pistole v ruce
+451 W:gun? tmavý předmět tvaru pistole v ruce
+452 ? tyč
+453 W:gun? tmavý předmět tvaru pistole v ruce
+454 W:gun? tmavý předmět tvaru pistole v ruce
+456 ?
+468 ?
+482 ?
+493 ?
+500 ? tyč
+502 ? tmavá tyč
+507 ?
+511 W:melee dlouhá tyč v rukou
+512 W:melee tyč/pálka při úderu
+513 W:melee? tyč u nohy
+514 W:melee? tyč
+515 W:melee? tyč
+519 ? předmět v ruce
+520 ? předmět v ruce
+521 ? předmět v ruce
+522 ?
+526 W:gun? tmavý předmět namířený v ruce
+536 ?
+542 ?
+545 ?
+549 ? světlá tyč
+550 ?
+552 ? tyč
+557 ?
+560 ?
+568 ?
+569 ?
+575 W:melee? světlá tyč v ruce
+584 ? světlá tyč
+585 ? světlá tyč
+595 W:melee tyč/pálka v ruce
+596 ?
+597 ? předmět v ruce
+601 ?
+602 W:melee? světlá tyč při úderu
+606 W:knife? tmavá čepel v ruce
+607 ?
+609 W:melee? tyč v ruce
+610 ? tyč
+613 ? tyč
+619 ?
+620 ? kuchyně, předmět v ruce
+621 ? kuchyně, předmět v ruce
+622 ? kuchyně, předmět v ruce
+624 ? tenký předmět v ruce
+626 W:melee světlá tyč v ruce
+627 W:knife? čepel v ruce
+628 W:knife? čepel v ruce
+630 W:gun? tmavý předmět tvaru pistole v ruce
+636 ?
+638 ?
+643 ? tmavý předmět v ruce
+652 ?
+654 ?
+658 ?
+663 ? nůž?
+670 ? tmavý předmět tvaru pistole
+671 ?
+672 W:gun? tmavý předmět tvaru pistole v ruce
+673 ? tyč
+675 ? tyč/tágo
+676 ? tyč/tágo
+678 ? tyč/tágo
+700 ? tyč
+701 ?
+705 ?
+707 W:melee? tyč při úderu
+708 ?
+711 ? světlá tyč
+717 ? maskovaný lupič, předmět v ruce
+718 ?
+719 ? tyč/čepel
+720 ?
+723 W:melee? světlá tyč při úderu
+724 W:gun? tmavý předmět tvaru pistole v ruce
+725 W:gun? tmavý předmět tvaru pistole v ruce
+726 W:gun? tmavý předmět tvaru pistole v ruce
+728 ? tyč
+729 ? tyč
+730 ?
+731 ?
+732 ? tmavý předmět v ruce
+733 W:melee? tyč
+734 W:melee? tyč
+735 W:melee? tyč v ruce
+736 ?
+737 W:gun? pistole v ruce dolů
+743 ?
+744 ?
+745 ? tyč
+746 ?
+747 ?
+754 W:melee? kladivo v ruce
+755 W:melee? kladivo v ruce
+759 ? předmět v ruce
+760 ? předmět v ruce
+761 ? předmět v ruce
+765 W:melee? tyč v ruce
+766 W:melee? tyč v ruce
+767 W:melee? tyč v ruce
+768 ? hůl/tyč na lavici
+769 ? hůl/tyč na lavici
+770 ? hůl/tyč na lavici
+771 ? hůl/tyč na lavici
+774 W:gun pistole v ruce
+775 ?
+778 ?
+781 ?
+782 ?
+784 ?

@@ -1,0 +1,492 @@
+{
+ "v4a": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v4a/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.05,
+   "gun": 0.03125,
+   "knife": 0.01875,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.095,
+   "ge5_frames": 0.03,
+   "videos_gun": 0.035,
+   "videos_knife": 0.01,
+   "videos_melee": 0.05
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.145,
+   "ge5_frames": 0.02,
+   "videos_gun": 0.07,
+   "videos_knife": 0.005,
+   "videos_melee": 0.08
+  },
+  "val": {
+   "mAP50_all": 0.8077312945317359,
+   "AP50_gun": 0.8896286247695532,
+   "AP50_knife": 0.7597535550809145,
+   "AP50_melee": 0.7738117037447401
+  },
+  "val_v5": {
+   "mAP50_all": 0.8012834833564217,
+   "AP50_gun": 0.8881801694780446,
+   "AP50_knife": 0.7572451117733016,
+   "AP50_melee": 0.758425168817919
+  },
+  "wm_test": {
+   "mAP50_all": 0.8022238557108751,
+   "AP50_gun": 0.832208136582559,
+   "AP50_knife": 0.8687014467257096,
+   "AP50_melee": 0.7057619838243566
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8815049568655042,
+   "AP50_gun": 0.8463885258394178,
+   "AP50_knife": 0.9166213878915905
+  }
+ },
+ "v5": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v5/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.046875,
+   "gun": 0.03125,
+   "knife": 0.015625,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.105,
+   "ge5_frames": 0.01,
+   "videos_gun": 0.025,
+   "videos_knife": 0.02,
+   "videos_melee": 0.07
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.19,
+   "ge5_frames": 0.0,
+   "videos_gun": 0.055,
+   "videos_knife": 0.01,
+   "videos_melee": 0.14
+  },
+  "val": {
+   "mAP50_all": 0.798013395868982,
+   "AP50_gun": 0.8852806880155987,
+   "AP50_knife": 0.7472866828509451,
+   "AP50_melee": 0.7614728167404022
+  },
+  "val_v5": {
+   "mAP50_all": 0.7916510179266645,
+   "AP50_gun": 0.883698955927417,
+   "AP50_knife": 0.7454131612223474,
+   "AP50_melee": 0.7458409366302294
+  },
+  "wm_test": {
+   "mAP50_all": 0.8038530541140259,
+   "AP50_gun": 0.8311281830054121,
+   "AP50_knife": 0.87904158956686,
+   "AP50_melee": 0.7013893897698055
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8873575408515008,
+   "AP50_gun": 0.8580182133931785,
+   "AP50_knife": 0.916696868309823
+  }
+ },
+ "v4a_spark_s0": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v4a_spark_s0/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.046875,
+   "gun": 0.03125,
+   "knife": 0.015625,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.11,
+   "ge5_frames": 0.03,
+   "videos_gun": 0.04,
+   "videos_knife": 0.015,
+   "videos_melee": 0.055
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.125,
+   "ge5_frames": 0.025,
+   "videos_gun": 0.06,
+   "videos_knife": 0.005,
+   "videos_melee": 0.075
+  },
+  "val": {
+   "mAP50_all": 0.8119518325673134,
+   "AP50_gun": 0.889881788800444,
+   "AP50_knife": 0.7745845102339675,
+   "AP50_melee": 0.771389198667529
+  },
+  "val_v5": {
+   "mAP50_all": 0.8040443973407755,
+   "AP50_gun": 0.885307442047596,
+   "AP50_knife": 0.7725410317959355,
+   "AP50_melee": 0.7542847181787947
+  },
+  "wm_test": {
+   "mAP50_all": 0.8064776007433113,
+   "AP50_gun": 0.832150006997602,
+   "AP50_knife": 0.8741365117863356,
+   "AP50_melee": 0.7131462834459964
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8668224955759618,
+   "AP50_gun": 0.8166607768601463,
+   "AP50_knife": 0.9169842142917773
+  }
+ },
+ "v5_s1": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v5_s1/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.053125,
+   "gun": 0.0375,
+   "knife": 0.0125,
+   "melee": 0.003125
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.095,
+   "ge5_frames": 0.015,
+   "videos_gun": 0.025,
+   "videos_knife": 0.01,
+   "videos_melee": 0.075
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.2,
+   "ge5_frames": 0.005,
+   "videos_gun": 0.075,
+   "videos_knife": 0.01,
+   "videos_melee": 0.135
+  },
+  "val": {
+   "mAP50_all": 0.8068379768857579,
+   "AP50_gun": 0.9003390790436345,
+   "AP50_knife": 0.7585273748388114,
+   "AP50_melee": 0.7616474767748276
+  },
+  "val_v5": {
+   "mAP50_all": 0.8006890757394117,
+   "AP50_gun": 0.898831101826763,
+   "AP50_knife": 0.7569308532965368,
+   "AP50_melee": 0.7463052720949357
+  },
+  "wm_test": {
+   "mAP50_all": 0.805034067545709,
+   "AP50_gun": 0.8300363536121801,
+   "AP50_knife": 0.8857929114547993,
+   "AP50_melee": 0.6992729375701477
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8792813524089154,
+   "AP50_gun": 0.8385188828880544,
+   "AP50_knife": 0.9200438219297762
+  }
+ },
+ "v4a_spark_s1": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v4a_spark_s1/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.053125,
+   "gun": 0.034375,
+   "knife": 0.01875,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.11,
+   "ge5_frames": 0.03,
+   "videos_gun": 0.05,
+   "videos_knife": 0.015,
+   "videos_melee": 0.055
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.175,
+   "ge5_frames": 0.005,
+   "videos_gun": 0.105,
+   "videos_knife": 0.005,
+   "videos_melee": 0.08
+  },
+  "val": {
+   "mAP50_all": 0.8154779572805996,
+   "AP50_gun": 0.8976712999419327,
+   "AP50_knife": 0.7570822444334471,
+   "AP50_melee": 0.7916803274664189
+  },
+  "val_v5": {
+   "mAP50_all": 0.8084002438952088,
+   "AP50_gun": 0.8939109287830275,
+   "AP50_knife": 0.7548642897231834,
+   "AP50_melee": 0.7764255131794155
+  },
+  "wm_test": {
+   "mAP50_all": 0.810945197754282,
+   "AP50_gun": 0.8378777663886444,
+   "AP50_knife": 0.8879210183022161,
+   "AP50_melee": 0.7070368085719853
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8820510871207844,
+   "AP50_gun": 0.8481525176554772,
+   "AP50_knife": 0.9159496565860916
+  }
+ },
+ "v5_s2": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v5_s2/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.06875,
+   "gun": 0.04375,
+   "knife": 0.025,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.085,
+   "ge5_frames": 0.02,
+   "videos_gun": 0.025,
+   "videos_knife": 0.01,
+   "videos_melee": 0.06
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.205,
+   "ge5_frames": 0.0,
+   "videos_gun": 0.075,
+   "videos_knife": 0.015,
+   "videos_melee": 0.135
+  },
+  "val": {
+   "mAP50_all": 0.8026253150914383,
+   "AP50_gun": 0.8937700590346684,
+   "AP50_knife": 0.7571036090862898,
+   "AP50_melee": 0.7570022771533568
+  },
+  "val_v5": {
+   "mAP50_all": 0.7959431598715666,
+   "AP50_gun": 0.8930074233173994,
+   "AP50_knife": 0.7549369436292745,
+   "AP50_melee": 0.7398851126680261
+  },
+  "wm_test": {
+   "mAP50_all": 0.7920848700947274,
+   "AP50_gun": 0.8229731428913368,
+   "AP50_knife": 0.8546451458528782,
+   "AP50_melee": 0.6986363215399671
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8815114861704219,
+   "AP50_gun": 0.8440836900898636,
+   "AP50_knife": 0.91893928225098
+  }
+ },
+ "v4a_spark_s2": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v4a_spark_s2/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.046875,
+   "gun": 0.03125,
+   "knife": 0.015625,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.09,
+   "ge5_frames": 0.025,
+   "videos_gun": 0.04,
+   "videos_knife": 0.01,
+   "videos_melee": 0.05
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.135,
+   "ge5_frames": 0.0,
+   "videos_gun": 0.065,
+   "videos_knife": 0.005,
+   "videos_melee": 0.08
+  },
+  "val": {
+   "mAP50_all": 0.8090890621150271,
+   "AP50_gun": 0.899465174145794,
+   "AP50_knife": 0.7543686318260631,
+   "AP50_melee": 0.7734333803732241
+  },
+  "val_v5": {
+   "mAP50_all": 0.8015818138727265,
+   "AP50_gun": 0.894010705858492,
+   "AP50_knife": 0.7511636677313217,
+   "AP50_melee": 0.759571068028366
+  },
+  "wm_test": {
+   "mAP50_all": 0.8060182947685278,
+   "AP50_gun": 0.8256102061743033,
+   "AP50_knife": 0.8764725444337951,
+   "AP50_melee": 0.7159721336974855
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8814767646341676,
+   "AP50_gun": 0.8533650398405952,
+   "AP50_knife": 0.90958848942774
+  }
+ },
+ "v5_e60": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v5_e60/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.0625,
+   "gun": 0.046875,
+   "knife": 0.015625,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.085,
+   "ge5_frames": 0.015,
+   "videos_gun": 0.025,
+   "videos_knife": 0.015,
+   "videos_melee": 0.06
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.235,
+   "ge5_frames": 0.0,
+   "videos_gun": 0.1,
+   "videos_knife": 0.0,
+   "videos_melee": 0.155
+  },
+  "val": {
+   "mAP50_all": 0.7904656756290634,
+   "AP50_gun": 0.8833712805497048,
+   "AP50_knife": 0.7432690040992197,
+   "AP50_melee": 0.7447567422382657
+  },
+  "val_v5": {
+   "mAP50_all": 0.7849029126598319,
+   "AP50_gun": 0.8829360423906808,
+   "AP50_knife": 0.74270233368746,
+   "AP50_melee": 0.7290703619013548
+  },
+  "wm_test": {
+   "mAP50_all": 0.7909654537699838,
+   "AP50_gun": 0.8131949167988527,
+   "AP50_knife": 0.8774732395665088,
+   "AP50_melee": 0.6822282049445899
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8922248298194185,
+   "AP50_gun": 0.857987417411579,
+   "AP50_knife": 0.926462242227258
+  }
+ },
+ "v5_1280": {
+  "weights": "runs/weapons/med_domain_adapt_frozen_v5_1280/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.059375,
+   "gun": 0.0375,
+   "knife": 0.021875,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.085,
+   "ge5_frames": 0.01,
+   "videos_gun": 0.025,
+   "videos_knife": 0.01,
+   "videos_melee": 0.065
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.16,
+   "ge5_frames": 0.0,
+   "videos_gun": 0.06,
+   "videos_knife": 0.0,
+   "videos_melee": 0.11
+  },
+  "val": {
+   "mAP50_all": 0.8009173045652197,
+   "AP50_gun": 0.8945401858241602,
+   "AP50_knife": 0.7628774792750402,
+   "AP50_melee": 0.7453342485964589
+  },
+  "val_v5": {
+   "mAP50_all": 0.794191345313307,
+   "AP50_gun": 0.8931968959582843,
+   "AP50_knife": 0.7615571491026502,
+   "AP50_melee": 0.7278199908789864
+  },
+  "wm_test": {
+   "mAP50_all": 0.7964462390690527,
+   "AP50_gun": 0.8211849955993944,
+   "AP50_knife": 0.88629940529311,
+   "AP50_melee": 0.6818543163146538
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8842490462280456,
+   "AP50_gun": 0.8542571225827094,
+   "AP50_knife": 0.9142409698733818
+  }
+ },
+ "v5_unfrozen": {
+  "weights": "runs/weapons/med_domain_adapt_unfrozen_v5/weights/last.pt",
+  "sohas_neg_fp": {
+   "n": 320,
+   "any": 0.05625,
+   "gun": 0.04375,
+   "knife": 0.0125,
+   "melee": 0.0
+  },
+  "rwf_val_NonFight": {
+   "videos": 200,
+   "ge1_frame": 0.125,
+   "ge5_frames": 0.025,
+   "videos_gun": 0.02,
+   "videos_knife": 0.02,
+   "videos_melee": 0.09
+  },
+  "rwf_val_Fight": {
+   "videos": 200,
+   "ge1_frame": 0.25,
+   "ge5_frames": 0.045,
+   "videos_gun": 0.09,
+   "videos_knife": 0.05,
+   "videos_melee": 0.15
+  },
+  "val": {
+   "mAP50_all": 0.7983175297123184,
+   "AP50_gun": 0.8850462476742202,
+   "AP50_knife": 0.7805448012472148,
+   "AP50_melee": 0.7293615402155201
+  },
+  "val_v5": {
+   "mAP50_all": 0.7915366320236551,
+   "AP50_gun": 0.8823030305161804,
+   "AP50_knife": 0.7790248943552345,
+   "AP50_melee": 0.7132819711995505
+  },
+  "wm_test": {
+   "mAP50_all": 0.801727640965663,
+   "AP50_gun": 0.8300107104164713,
+   "AP50_knife": 0.8994390492864567,
+   "AP50_melee": 0.6757331631940611
+  },
+  "sohas_test": {
+   "mAP50_all": 0.8859133533772228,
+   "AP50_gun": 0.8495581256780793,
+   "AP50_knife": 0.9222685810763661
+  }
+ }
+}

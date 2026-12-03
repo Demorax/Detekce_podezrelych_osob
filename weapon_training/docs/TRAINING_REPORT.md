@@ -1021,6 +1021,43 @@ beze změny → nasazeno (`models/weapon_detection_yolo11l_med_v4/best.pt`, `sus
 Cena: mírné zapomenutí na původních webových datech (weapons_merged test 0,833 → 0,809, hlavně nůž).
 Prahy se nepřelaďovaly. v4b vyšla na testu 005 o chlup lépe, ale výběr byl předem daný validací.
 
+## 6j. Model v5: strojově zkontrolované snímky z RWF train/Fight (2026-12-02/03, DGX Spark 3) – NENASAZENO
+
+**Data.** Detekce v2 na snímcích RWF-2000 train/Fight (785 detekcí na 731 snímcích) prošly dvoukolovou kontrolou
+jazykovým modelem (Claude; 1. kolo nad výřezy, 2. kolo nad 231 spornými s celým snímkem a snímky t−4 / t+4,
+`annotate_neg_rwf/review_fight/`). **Anotace jsou strojové, ne lidské**; rámečky jsou od detektoru, kontrolovala
+se jen třída. Výsledek: 586 snímků bez zbraně (negativa), 42 se zbraní (24 melee, 17 gun, 1 knife), 103 vyřazeno
+(nelze rozhodnout nebo neúplná anotace). Dataset v5 = v4a + těchto 628 snímků (`build_v5_dataset.py`,
+train 3 061, val 831, dělení po videích).
+
+**Trénink.** DGX Spark 3 (GB10, PyTorch 2.14.1+cu130, Ultralytics 8.4.225), hyperparametry shodné s v2–v4
+(`spark_train_v5.sh`, `spark_train_v5_night.sh`). Kvůli jinému stroji a verzím než u v4a (PC) byl na Sparku
+přetrénován i v4a; obojí se třemi seedy. Varianty zvolené předem: 60 epoch, rozlišení 1280, bez zmrazení páteře.
+
+**Vyhodnocení** (`eval_v5.py` na Sparku, `v5_eval_spark.json`; stejné metriky jako `eval_v4.py`). Výběr jen podle
+validace v4a a RWF val; `v4a (PC)` = nasazené váhy.
+
+| model | mAP50 val v4a | AP50 melee | RWF NonFight ≥1 snímek | ≥5 snímků | RWF Fight ≥1 snímek |
+|---|---:|---:|---:|---:|---:|
+| v4a (PC, nasazeno) | 0,808 | 0,774 | 9,5 % | 3,0 % | 14,5 % |
+| v4a Spark, seed 0 / 1 / 2 | 0,812 / 0,815 / 0,809 | 0,771 / 0,792 / 0,773 | 11,0 / 11,0 / 9,0 % | 3,0 / 3,0 / 2,5 % | 12,5 / 17,5 / 13,5 % |
+| v5, seed 0 / 1 / 2 | 0,798 / 0,807 / 0,803 | 0,761 / 0,762 / 0,757 | 10,5 / 9,5 / 8,5 % | 1,0 / 1,5 / 2,0 % | 19,0 / 20,0 / 20,5 % |
+| v5, 60 epoch | 0,790 | 0,745 | 8,5 % | 1,5 % | 23,5 % |
+| v5, 1280 (vyhodnoceno při 960) | 0,801 | 0,745 | 8,5 % | 1,0 % | 16,0 % |
+| v5, bez zmrazení | 0,798 | 0,729 | 12,5 % | 2,5 % | 25,0 % |
+
+**Závěr.** v5 nepřekonal v4a: mAP50 na validaci je nižší ve všech třech seedech (průměr 0,803 proti 0,811,
+rozsahy se nepřekrývají), melee o 0,01–0,02 horší. Přínos je jen u vytrvalých falešných detekcí ve videích bez
+rvačky (≥5 snímků: průměr 1,5 % proti 2,9 % videí, tj. asi 3 proti 6 videím z 200 – malé počty). Ve videích
+s rvačkou v5 hlásí zbraň častěji (20 % proti 15 % videí); bez anotací RWF val nelze říct, kolik z toho jsou
+skutečné zbraně. Podle předem daného pravidla (nasadit jen při zlepšení na validaci) **zůstává nasazen v4**.
+Delší trénink, vyšší rozlišení ani odmrazení páteře nepomohly. Rozptyl mezi seedy: mAP50 ±0,005, podíly videí
+±1 procentní bod.
+
+**Poznámka k `eval_v4.py`.** S vahami ze Sparku se na PC (Ultralytics 8.3.197) dvakrát zasekl ve fázi predikce
+po `model.val()` (hodina běhu, 15 GB RAM, bez výstupu); příčina nezjištěna. `eval_v5.py` počítá totéž v opačném
+pořadí a na Sparku i PC doběhl.
+
 ## 7. Známá omezení
 
 1. **Domain gap web/sport → CCTV** není odstraněn, jen zmírněn augmentací

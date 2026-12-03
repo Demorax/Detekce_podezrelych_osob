@@ -1,0 +1,248 @@
+# Fable 5.2, druhé kolo nad 231 spornými (celý snímek + výřez v t-4, t, t+4). F = není zbraň, X = nelze rozhodnout (snímek vyřadit), gun/knife/melee = zbraň
+7 X
+8 F noha
+15 X předmět v ruce lupiče, třída nejasná
+20 X mop/hůl, nepoužitá jako zbraň
+32 X
+35 F lišta u podlahy a nohy
+37 F
+38 F
+39 F
+50 F popruh
+64 F
+72 X
+79 F zábradlí
+82 melee obušek/tyč v ruce
+83 X
+90 X
+91 F stojánek na pultu
+92 F stojánek na pultu
+94 X
+95 F stojánek na pultu
+96 X
+97 F madlo výtahu
+103 X lahev v ruce
+105 gun dlouhá zbraň lupiče
+106 gun dlouhá zbraň lupiče
+108 X
+132 F madlo výtahu
+133 X
+138 melee kladivo
+140 melee kladivo nad hlavou
+142 melee kladivo/tyč
+143 F židle
+147 F
+155 X
+157 X
+158 F statické předměty na baru
+159 gun
+160 gun
+161 gun
+166 X
+167 X předmět v ruce, třída nejasná
+173 F ruce v pokladně
+177 X
+179 melee pálka/palice lupiče
+180 melee
+181 melee
+203 F boty
+206 X
+207 F statický předmět
+212 X
+219 X
+220 F statická tyč v pozadí
+221 F
+231 melee násada v rukou
+235 F
+236 F
+237 F
+240 F pěst
+242 X
+246 X
+252 F
+256 F taška
+261 F mobil
+264 F statický odlesk na zdi
+265 F
+272 F
+288 F rameno značky na sloupu (statické ve všech snímcích)
+289 F rameno značky na sloupu
+290 X
+291 F
+293 melee sekera v ruce
+294 melee pálka
+297 F
+298 X pistole v pouzdře policisty
+302 F odlesk na autě
+304 X
+307 melee dlouhá tyč při úderu
+308 F statické tyče
+312 melee tyč při úderu
+313 melee pálka nad hlavou
+319 F bota
+331 X
+350 X
+351 melee tyč v ruce
+353 F statické
+354 X
+357 F statické
+358 X
+367 F lahve na pultu
+369 X
+370 X
+371 melee obušek/tyč
+373 melee
+374 melee
+375 gun
+376 F
+377 F boty
+394 F ruka
+399 X
+400 X
+401 X
+413 F lampa
+414 F lampa
+419 F statický sloupek
+421 F
+422 F
+426 gun tmavá pistole v ruce u pultu
+429 knife mačeta v ruce
+432 F statické
+439 gun pistole namířená na prodavače
+440 X předmět na pultu
+443 gun pistole v ruce lupiče
+445 X
+446 melee dlouhá tyč
+447 melee dlouhá tyč
+448 gun
+449 gun
+451 gun
+452 X tyč prodavačky i pistole lupiče v jednom boxu
+453 gun
+454 gun
+456 X
+468 X předmět nad hlavou
+482 X
+493 X
+500 X
+502 X
+507 F pruh na oblečení
+511 melee
+512 melee
+513 melee tyč u nohy
+514 melee
+515 melee
+519 F boty
+520 F boty
+521 F boty
+522 F
+526 gun pistole namířená
+536 F
+542 X
+545 F
+549 F pruh na oblečení
+550 X
+552 F
+557 X
+560 F
+568 X
+569 F
+575 melee krátká tyč/obušek
+584 X
+585 X
+595 melee tyč v rukou
+596 X
+597 X pouzdro na opasku
+601 X
+602 F nohy židle
+606 X tmavý předmět v ruce
+607 X
+609 melee tyč nad hlavou
+610 X
+613 F statické
+619 X
+620 X kuchyně, sekáček?
+621 X
+622 X
+624 X
+626 melee tyč v ruce
+627 X předmět v ruce u pokladny
+628 X
+630 X
+636 X
+638 X mačeta/tyč u motorky
+643 X
+652 F
+654 F ruka na stojanu
+658 X
+663 X
+670 X černý předmět (peněženka/pistole?)
+671 X židle použitá jako zbraň
+672 gun pistole v ruce
+673 X
+675 X
+676 X tágo/tyč
+678 X tágo/tyč
+700 F madlo výtahu
+701 F bota
+705 F čára parkoviště
+707 X
+708 X
+711 F statická světlá čára
+717 X
+718 X lahve
+719 X
+720 X lahev v ruce
+723 melee tyč nad hlavou
+724 X tmavý předmět v natažené ruce (pistole/mobil?)
+725 X
+726 X
+728 melee tyč v ruce
+729 melee tyč v ruce
+730 melee tyč
+731 X
+732 X
+733 melee tyč
+734 melee tyč
+735 melee tyč v ruce
+736 X
+737 X
+743 F stupačka auta
+744 F
+745 X
+746 F
+747 F
+754 melee kladivo
+755 melee kladivo
+759 X
+760 X
+761 X
+765 X
+766 X
+767 X
+768 F statické madlo/hůl na lavici
+769 F
+770 F
+771 F
+774 gun pistole v ruce
+775 X
+778 X
+781 F zábradlí
+782 F bota
+784 F bota
+# --- kontrola úplnosti na celých snímcích (sheets3): oprava verdiktů ---
+# snímky s dalšími neoznačenými zbraněmi (víc tyčí ve scéně) -> X, aby se neučily jako pozadí
+511 X další neoznačené tyče ve snímku
+512 X další neoznačené tyče ve snímku
+513 X další neoznačené tyče ve snímku
+514 X další neoznačené tyče ve snímku
+515 X další neoznačené tyče ve snímku
+626 X další pálky na zemi a v rukou
+730 X další neoznačené tyče
+733 X další neoznačené tyče
+734 X další neoznačené tyče
+735 X další neoznačené tyče
+293 X dlouhý předmět u pultu, třída nejasná (sekera/puška)
+# duplicitní box na témže předmětu -> D (box se vynechá, snímek zůstává)
+728 D duplicitní s 729
+373 D duplicitní s 374
